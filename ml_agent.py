@@ -1,20 +1,39 @@
 # File: ml_agent.py
-from ga_agent import ga_agent_move
-from constants import RED_PIECE
+import sys
+import os
 
-# Bộ trọng số đã học được từ Genetic Algorithm
-# [0.7742243889571614, 3.8759390610812865, 0.8066553969466381] v1.0
-# [0.7218862760310623, 1.479317686355127, 0.3422253670632448] v2.0
-LEARNED_WEIGHTS = [0.9730143938347775, 3.529990310452499, 0.7906896235604485] # <-- Thay số bạn chạy được vào đây
+# --- Q-Learning Section ---
+# Add path to Q_Learning folder
+sys.path.append(os.path.join(os.path.dirname(__file__), 'Q_Learning'))
+
+try:
+    from Q_Learning.q_learning_agent import QLearningAgent
+    # Trained weights: [piece_diff, king_diff]
+    TRAINED_WEIGHTS = [7.84, -3.13, -16.14, 13.4]
+    USING_Q_LEARNING = True
+except ImportError:
+    print("Q-Learning not found, using GA fallback...")
+    USING_Q_LEARNING = False
+
+# --- Genetic Algorithm (Fallback) ---
+from ga_agent import ga_agent_move
+GA_WEIGHTS = [0.973, 3.530, 0.790]
+
 
 def ml_agent_move(board, player_color):
     """
-    Hàm này dùng để đấu với Random Agent theo yêu cầu đề bài.
+    Main decision function: use Q-Learning if available, else fallback to GA.
     """
-    # Gọi hàm Minimax nhưng với trọng số đã tối ưu
-    move_info = ga_agent_move(board, player_color, LEARNED_WEIGHTS)
-    
-    if move_info:
+
+    if USING_Q_LEARNING:
+        # Create agent (epsilon=0 → no exploration in real matches)
+        agent = QLearningAgent(player_color, epsilon=0.0)
+        agent.set_weights(TRAINED_WEIGHTS)
+        
+        # Choose move
+        move_info, _ = agent.choose_action(board)
         return move_info
+
     else:
-        return None
+        # Fallback: GA-based agent
+        return ga_agent_move(board, player_color, GA_WEIGHTS)

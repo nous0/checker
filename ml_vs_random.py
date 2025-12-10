@@ -115,4 +115,4 @@ def run_ml_vs_random_test(num_games=1000):
     
 if __name__ == '__main__':
     # Chạy thử nghiệm với ML vs Random
-    run_ml_vs_random_test(100)
+    run_ml_vs_random_test(10000)
